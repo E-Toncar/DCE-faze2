@@ -9,16 +9,14 @@ Jednoduchý úkolníček s prioritami a kalendářem.
 
 | Služba | Image | Popis |
 |---|---|---|
-| `postgresqldb` | `postgres:17` | databáze, data ve volume `data` |
+| `postgresqldb` | `postgres:17` | databáze, data ve volume `data` (v Kubernetes v PersistentVolumeClaim `postgres-data`) |
 | `setup` | `ukolnicek-setup` | vytvoří tabulku a vloží ukázková data, pak skončí |
 | `backend` | `ukolnicek-backend` | REST API (Flask + Flask-SQLAlchemy) |
 | `frontend` | `ukolnicek-frontend` | webové rozhraní (Flask + šablony), volá backend |
 
-```
-sítě frontnet a backnet. Z frontendu neexistuje přístup do DB
-```
+V Docker Compose jsou služby rozdělené do sítí `frontnet` a `backnet`, takže frontend nemá přístup do databáze. V Kubernetes se tyto sítě nepoužívají a všechny Service jsou dostupné v celém clusteru.
 
-## Spuštění
+## Spuštění v Docker Compose
 
 ```bash
 docker compose up --build
@@ -103,6 +101,15 @@ Data přežijí restart databáze:
 kubectl delete pod -l app=postgresqldb
 ```
 
+### Změna kódu
+
+Po úpravě kódu je potřeba image znovu sestavit a restartovat Deployment, aby si pody načetly novou verzi, například pro backend:
+
+```bash
+minikube image build -t ukolnicek-backend:1.0 backend
+kubectl rollout restart deployment backend
+```
+
 ### Odstranění
 
 ```bash
@@ -110,9 +117,6 @@ kubectl delete -f k8s/
 ```
 
 Smaže všechny objekty včetně PersistentVolumeClaim, tedy i data. Cluster se vypne příkazem `minikube stop`.
-
-
-
 
 ## REST API backendu
 
