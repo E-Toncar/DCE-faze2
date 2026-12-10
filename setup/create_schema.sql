@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS tasks (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    due_date DATE NOT NULL,
+    priority INT NOT NULL CHECK (priority BETWEEN 1 AND 3),
+    done BOOLEAN NOT NULL DEFAULT FALSE
+);

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+    <h2>Nový úkol</h2>
+    <form action="/add" method="post" class="add-form">
+        <input type="text" name="title" placeholder="Co je potřeba udělat?" maxlength="100" required>
+        <input type="date" name="due_date" value="{{ today }}" required>
+        <select name="priority">
+            {% for value, name in priorities.items() %}
+                <option value="{{ value }}" {% if value == 2 %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Přidat</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Nejdůležitější úkoly</h2>
+    {% if tasks %}
+        <ul class="task-list">
+            {% for task in tasks %}
+                <li class="priority-{{ task.priority }}">
+                    <div>
+                        <strong>{{ task.title }}</strong>
+                        <span class="meta">
+                            {{ priorities[task.priority] }} ·
+                            {% if task.due_date < today %}
+                                <span class="late">{{ task.due_date | cz_date }} (po termínu)</span>
+                            {% else %}
+                                {{ task.due_date | cz_date }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="actions">
+                        <form action="/done/{{ task.id }}" method="post">
+                            <button type="submit">Hotovo</button>
+                        </form>
+                        <form action="/delete/{{ task.id }}" method="post">
+                            <button type="submit" class="secondary">Smazat</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Žádné nesplněné úkoly.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

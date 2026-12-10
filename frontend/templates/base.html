@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Úkolníček</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Úkolníček</h1>
+        <nav>
+            <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Nejdůležitější</a>
+            <a href="/calendar" {% if request.path == '/calendar' %}class="active"{% endif %}>Kalendář</a>
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

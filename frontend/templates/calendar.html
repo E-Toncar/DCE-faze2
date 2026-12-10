@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+    <div class="calendar-header">
+        <a href="/calendar?year={{ prev.year }}&month={{ prev.month }}">&larr;</a>
+        <h2>{{ month_name | capitalize }} {{ year }}</h2>
+        <a href="/calendar?year={{ next.year }}&month={{ next.month }}">&rarr;</a>
+    </div>
+
+    <table class="calendar">
+        <tr>
+            <th>Po</th><th>Út</th><th>St</th><th>Čt</th><th>Pá</th><th>So</th><th>Ne</th>
+        </tr>
+        {% for week in weeks %}
+            <tr>
+                {% for day in week %}
+                    {% if day == 0 %}
+                        <td class="empty"></td>
+                    {% else %}
+                        <td {% if day == today_day %}class="today"{% endif %}>
+                            <span class="day">{{ day }}</span>
+                            {% for task in tasks_by_day.get(day, []) %}
+                                <div class="cal-task priority-{{ task.priority }} {% if task.done %}done{% endif %}" title="{{ task.title }}">
+                                    {{ task.title }}
+                                </div>
+                            {% endfor %}
+                        </td>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% endblock %}

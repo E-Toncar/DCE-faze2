@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ukolnicek-config
+data:
+  db-host: postgresqldb
+  backend-url: http://backend:5000

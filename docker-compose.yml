@@ -1,0 +1,70 @@
+services:
+  postgresqldb:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_USER: ukolnicek
+      POSTGRES_PASSWORD: ukolnicek
+      POSTGRES_DB: ukolnicek
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ukolnicek"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backnet
+
+  setup:
+    build: ./setup
+    image: ${REGISTRY:-ukolnicek}/ukolnicek-setup:1.0
+    environment:
+      PGHOST: postgresqldb
+      PGUSER: ukolnicek
+      PGPASSWORD: ukolnicek
+      PGDATABASE: ukolnicek
+    depends_on:
+      postgresqldb:
+        condition: service_healthy
+    networks:
+      - backnet
+
+  backend:
+    build: ./backend
+    image: ${REGISTRY:-ukolnicek}/ukolnicek-backend:1.0
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://ukolnicek:ukolnicek@postgresqldb:5432/ukolnicek
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    networks:
+      - backnet
+      - frontnet
+
+  frontend:
+    build: ./frontend
+    image: ${REGISTRY:-ukolnicek}/ukolnicek-frontend:1.0
+    restart: always
+    environment:
+      BACKEND_URL: http://backend:5000
+    ports:
+      - "8181:5000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - frontnet
+
+networks:
+  frontnet:
+  backnet:
+
+volumes:
+  data:

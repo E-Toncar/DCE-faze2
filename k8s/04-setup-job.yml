@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ukolnicek-setup
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: setup
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: setup
+          image: ukolnicek-setup:1.0
+          imagePullPolicy: Never
+          env:
+            - name: PGHOST
+              valueFrom:
+                configMapKeyRef:
+                  name: ukolnicek-config
+                  key: db-host
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: ukolnicek-db
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ukolnicek-db
+                  key: password
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: ukolnicek-db
+                  key: database
